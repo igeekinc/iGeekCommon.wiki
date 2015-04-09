@@ -12,7 +12,7 @@ Firehose's networking protocol also separates
 [client](http://igeekinc.github.io/iGeekCommon/javadoc/index.html?com/igeekinc/firehose/FirehoseClient.html)/[server](http://igeekinc.github.io/iGeekCommon/javadoc/index.html?com/igeekinc/firehose/FirehoseServer.html)
  from 
 [initiator](http://igeekinc.github.io/iGeekCommon/javadoc/index.html?com/igeekinc/firehose/FirehoseInitiator.html)/[target](http://igeekinc.github.io/iGeekCommon/javadoc/index.html?com/igeekinc/firehose/FirehoseTarget.html).  
-Many RPCs protocols were originally designed before firewalls and NAT became widespread and use a wide port range (RMI) and have no good mechanism for creating a connection to a server on a private network.
+Many RPCs protocols were originally designed before firewalls and NAT became widespread and use a wide port range (RMI) and have no good mechanism for creating a connection to a server on a private network.  Firehose allows a server on a private network to register itself with an initiator and open a connection to a target, then allow clients in the target process to connect to the server in the initiator process.
 
 ## Documentation
 
