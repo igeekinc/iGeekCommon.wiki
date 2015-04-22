@@ -79,3 +79,6 @@ Client                         Server
 
 It is possible for the server to send unsolicited data to the client.
 
+###Commands
+
+Firehose Commands are serialized using MsgPack.  Each command must have a commandCode (int) that specifies the command to execute on the server.  The remainder of the command is arguments specific to that command.
