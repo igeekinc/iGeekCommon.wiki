@@ -25,7 +25,7 @@ If the initiator wishes to be a server and a ReverseClientManager has been regis
 
 After the initiator/target setup, a socket (possibly secured with TLS) has been established and a server loop is running on the server side.  There is no distinction now between a client/initiator->target/server and a server/initiator->target/client connection.
 
-Firehose sends commands from the client to the server in a packet with a header, a variable length command/arguments segment and an optional bulk data segment (bulk data is not interpreted or unpacked but is given raw to the server).
+Firehose sends commands from the client to the server in a message with a header, a variable length command/arguments payload segment and an optional bulk data segment (bulk data is not interpreted or unpacked but is given raw to the server).
 
 ###Firehose message
 
@@ -40,3 +40,21 @@ Payload Size|Size of the payload|8|14
 Bulk data offset|Start of the bulk data segment (0 if no bulk data)|8|22
 Payload|MsgPack serialized command|30|Variable
 Bulk data|Optional bulk data|30 + payload size|Variable (may be 0)
+
+### Session Protocol
+
+The Firehose protocol is asynchronous.  Multiple Command Messages can be outstanding and Command Replies may happen out of order.  For any single command, the sequence is fairly standard.
+
+```
+Client                        Server  
+   | Command (Seq #X)     ----->|
+   |<-----Command Reply (Seq #X)|
+```
+
+or, in the event of a failure
+
+```
+Client                         Server  
+   | Command (Seq #X)      ----->|
+   |<-----Command Failed (Seq #X)|
+```
