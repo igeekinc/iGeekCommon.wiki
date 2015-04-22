@@ -89,4 +89,18 @@ The `sendMessage` method is used to send a command to the server.  When it is in
  * sends the serialized command
  * releases the write lock
 
-The FirehoseClient ``responseLoop`` is running on a separate thread, receiving command replies from the server.
+The FirehoseClient `responseLoop` is running on the `responseThread`, receiving command replies from the server.
+
+The `responseThread` is automatically created when `addChannel` is invoked, typically from the FirehoseInitiator or FirehoseTarget (for reverse connections).  The responseThread will be named `<FirehoseClientClass> response Thread <remote address>`
+
+The responseLoop processes command replies, command faileds, and unsolicited messages.  Any other message type will cause the responseLoop to abort and close the connection.
+
+The responseLoop:
+
+* Invokes readCommandAndPayload which:
+ * Allocates a ReadProgress object which is used to track the state of the read command
+ * invokes readHeaderAndPayload which:
+  * loops, until the request state is no long kProcessing
+  * whenever data is available in channel invokes processInput which:
+   * 
+
