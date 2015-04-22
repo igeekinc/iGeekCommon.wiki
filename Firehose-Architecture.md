@@ -62,3 +62,9 @@ Typically, methods in the class are called to execute commands on the server.  T
 		sendMessage(addCommand, future, attachment);
 	}
 ```
+
+In this example, the server will add two numbers for the client.  The `addAsync` method marshals the arguments into the AddCommand message and then sends it via the sendMessage method with an [AsyncCompletion] (http://igeekinc.github.io/iGeekCommon/javadoc/index.html?com/igeekinc/util/async/AsyncCompletion.html) object that will be called when the call has completed or failed.
+
+An asynchronous caller can either wake up/process when the AsyncCompletion `completed`/`failed` methods are called or use a convenience class like [ComboFutureBase] (http://igeekinc.github.io/iGeekCommon/javadoc/index.html?com/igeekinc/util/async/ComboFutureBase.html) which provides a [Future] (http://docs.oracle.com/javase/7/docs/api/index.html?java/util/concurrent/Future.html) interface that can be used to wait for the results.
+
+The `add` method is a synchronous convenience method.  It uses a ComboFutureBase object as the AsyncCompletion object and returns the result from that object to the client.
