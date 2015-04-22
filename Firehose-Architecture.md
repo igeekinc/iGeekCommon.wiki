@@ -68,3 +68,25 @@ In this example, the server will add two numbers for the client.  The `addAsync`
 An asynchronous caller can either wake up/process when the AsyncCompletion `completed`/`failed` methods are called or use a convenience class like [ComboFutureBase] (http://igeekinc.github.io/iGeekCommon/javadoc/index.html?com/igeekinc/util/async/ComboFutureBase.html) which provides a [Future] (http://docs.oracle.com/javase/7/docs/api/index.html?java/util/concurrent/Future.html) interface that can be used to wait for the results.
 
 The `add` method is a synchronous convenience method.  It uses a ComboFutureBase object as the AsyncCompletion object and returns the result from that object to the client.
+
+The FirehoseClient has the following components:
+
+* commandSequence - the sequence number that will be assigned to the next outgoing message
+* outstandingMessages - commands that have been sent to the server but have not received a reply yet
+* remoteChannel - the socket channel to the server
+* responseThread - the thread running the `responseLoop` that handles replies from the server
+
+The `sendMessage` method is used to send a command to the server.  When it is invoked, the following happens:
+
+* allocates a CommandBlock to hold all of the information about the command
+* sequence number is assigned
+* commandSequence is incremented
+* If the number of messages outstanding is greater than the maxOutstanding value set, sendMessage will wait until another message can be added.
+* Invokes sendCommandAndPayload which:
+ * Serializes the CommandMessage
+ * Create the [Firehose Message] (../Firehose-Protocol#firehose-message) message to be sent
+ * obtains the write lock for the channel (Sockets are full-duplex, so reading and writing are possible simultaneously so there is are completely separate read and write locks for the channel)
+ * sends the serialized command
+ * releases the write lock
+
+The FirehoseClient ``responseLoop`` is running on a separate thread, receiving command replies from the server.
