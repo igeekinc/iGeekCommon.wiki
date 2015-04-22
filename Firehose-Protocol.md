@@ -17,6 +17,26 @@ When a connection is made, the target accepts the connection.  If TLS mode is en
 
 Once the TLS session is initialized, the initiator sends a single byte, 'S' if the initiator wishes to be a server and 'C' if the initiator wishes to be a client.
 
-If the initiator wishes to be a client, 
+If the initiator wishes to be a client, the FirehoseServer specified when the target was created will be notified via the addChannel method.  If this is the first channel added to the server a server loop will be started.
+  
 If the initiator wishes to be a server and a ReverseClientManager has been registered with the target, the ReverseClientManager will be notified of the new server.  The initiator will begin the server loop on the socket.
 
+## Stage 2 Client<->Server
+
+After the initiator/target setup, a socket (possibly secured with TLS) has been established and a server loop is running on the server side.  There is no distinction now between a client/initiator->target/server and a server/initiator->target/client connection.
+
+Firehose sends commands from the client to the server in a packet with a header, a variable length command/arguments segment and an optional bulk data segment (bulk data is not interpreted or unpacked but is given raw to the server).
+
+###Firehose message
+
+Firehose uses [MsgPack] (http://http://msgpack.org) to serialize data.   
+
+Section|Value|Size|Offset
+-------|-----|----|----
+Command Type|Command = 1, Command Reply = 2, Command Failed = 3, Unsolicited = 4, Close = 5|2|0
+Command Code|Command number (specific to this client/server implementation)|4|2
+Command Sequence|Command sequence in this session|8|6
+Payload Size|Size of the payload|8|14
+Bulk data offset|Start of the bulk data segment (0 if no bulk data)|8|22
+Payload|MsgPack serialized command|30|Variable
+Bulk data|Optional bulk data|30 + payload size|Variable (may be 0)
