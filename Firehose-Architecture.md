@@ -1,0 +1,64 @@
+Firehose Architecture
+=====================
+
+Firehose is designed to run asynchronously and to handle large numbers of clients and outstanding requests.  All Firehose commands are non-blocking and threads are allocated from a thread pool on a per-request basis to process commands.
+
+This section covers the architecture of the Java implementation.  When other languages are supported, this section will be split into language specific portions.
+
+###Client Side
+
+A specific protocol has a class that extends the FirehoseClient abstract class.  Each command that can be sent from the client to the server is defined by a class that extends CommandMessage and is serializable by [MsgPack] (http://http://msgpack.org).
+
+For example:
+
+```
+public class AddCommand extends CommandMessage
+{
+	public int value1;
+	public int value2;
+	public AddCommand(int value1, int value2)
+	{
+		this.value1 = value1;
+		this.value2 = value2;
+	}
+	/**
+	 * This is for msgpack - don't call this!
+	 */
+	public AddCommand()
+	{
+		
+	}
+	@Override
+	protected int getInitCommandCode()
+	{
+		return TestRemoteServer.TestCommand.kAddCommand.commandNum;
+	}
+}
+```
+
+In this example, an AddCommand has two integer values that can be sent to the server.
+
+Typically, methods in the class are called to execute commands on the server.  These methods are responsible for marshaling arguments into a CommandMessage class and then calling the sendMessage method to deliver the message to the server.  For example:
+
+```
+	public int add(int value1, int value2) throws IOException
+	{
+		ComboFutureBase<Integer>future = new ComboFutureBase<Integer>();
+		addAsync(value1, value2, future, null);
+		try
+		{
+			return future.get();
+		} catch (Exception e)
+		{
+			Logger.getLogger(getClass()).warn("Got exception", e);
+			throw new IOException("Could not execute");
+		}
+	}
+
+	public <A> void addAsync(int value1, int value2,
+			AsyncCompletion<Integer, A> future, A attachment) throws IOException
+	{
+		AddCommand addCommand = new AddCommand(value1, value2);
+		sendMessage(addCommand, future, attachment);
+	}
+```
